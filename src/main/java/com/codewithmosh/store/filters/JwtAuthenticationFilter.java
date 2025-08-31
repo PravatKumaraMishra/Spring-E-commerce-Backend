@@ -33,8 +33,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         //valid token -> create authentication object
-        var email = jwtService.getEmailFromToken(token);
-        var authentication = new UsernamePasswordAuthenticationToken(email, null, null);
+        var userId = jwtService.getUserIdFromToken(token);
+        var authentication = new UsernamePasswordAuthenticationToken(userId, null, null);
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
         filterChain.doFilter(request, response);
