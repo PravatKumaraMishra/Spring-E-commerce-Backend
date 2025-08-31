@@ -12,17 +12,26 @@ import java.util.Date;
 
 @Service
 public class JwtService {
-    private static final long TOKEN_EXPIRATION = (24*60*60);
     @Value("${spring.jwt.secret}")
     private String secret;
-    public String generateToken(User user){
+    public String generateAccessToken(User user){
+        long TOKEN_EXPIRATION = 300;
+        return generateToken(user, TOKEN_EXPIRATION);
+    }
+
+    public String generateRefreshToken(User user){
+        long TOKEN_EXPIRATION = 7*24*60*60;
+        return generateToken(user, TOKEN_EXPIRATION);
+    }
+
+    private String generateToken(User user, long tokenExpiration) {
         return Jwts.builder()
                 .subject(user.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("Name", user.getName())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + TOKEN_EXPIRATION * 1000))
-                .signWith(Keys.hmacShaKeyFor(secret .getBytes()))
+                .expiration(new Date(System.currentTimeMillis() + tokenExpiration * 1000))
+                .signWith(Keys.hmacShaKeyFor(secret.getBytes()))
                 .compact();
     }
 
