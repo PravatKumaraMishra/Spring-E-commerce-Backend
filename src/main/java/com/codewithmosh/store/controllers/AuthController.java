@@ -33,4 +33,10 @@ public class AuthController {
     public ResponseEntity<Void> handleBadCredentialException(){
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
+
+    @PostMapping("/validation")
+    public boolean validate(@RequestHeader("Authorization") String authHeader){
+        var token = authHeader.replace("Bearer ", "");
+        return jwtService.validateToken(token);
+    }
 }
