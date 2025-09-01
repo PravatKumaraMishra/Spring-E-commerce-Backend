@@ -73,4 +73,14 @@ public class AuthController {
         var userDto = userMapper.toDto(user);
         return ResponseEntity.ok(userDto);
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<String> refresh(@CookieValue ("refreshToken") String refreshToken){
+        if (!jwtService.validateToken(refreshToken)){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var userId = jwtService.getUserIdFromToken(refreshToken);
+        var user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        return ResponseEntity.ok(jwtService.generateAccessToken(user));
+    }
 }
