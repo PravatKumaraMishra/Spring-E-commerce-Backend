@@ -16,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,21 +49,23 @@ public class AuthController {
         return ResponseEntity.ok(new JwtResponse(accessToken));
     }
 
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Void> handleBadCredentialException(){
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    }
+    @PostMapping("/refresh")
+    public ResponseEntity<JwtResponse> refresh(@CookieValue (value = "refreshToken") String refreshToken){
+        if (!jwtService.validateToken(refreshToken)){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var userId = jwtService.getUserIdFromToken(refreshToken);
+        var user = userRepository.findById(userId).orElseThrow();
+        var accessToken = jwtService.generateAccessToken(user);
 
-    @PostMapping("/validation")
-    public boolean validate(@RequestHeader("Authorization") String authHeader){
-        var token = authHeader.replace("Bearer ", "");
-        return jwtService.validateToken(token);
+        return ResponseEntity.ok(new JwtResponse(accessToken));
     }
 
     @GetMapping("/me")
     public ResponseEntity<UserDto> me(){
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        var userId = (Long)auth.getPrincipal();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        var userId = (Long) authentication.getPrincipal();
+
         var user = userRepository.findById(userId).orElse(null);
         if (user == null){
             return ResponseEntity.notFound().build();
@@ -74,13 +75,8 @@ public class AuthController {
         return ResponseEntity.ok(userDto);
     }
 
-    @PostMapping("/refresh")
-    public ResponseEntity<String> refresh(@CookieValue ("refreshToken") String refreshToken){
-        if (!jwtService.validateToken(refreshToken)){
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        var userId = jwtService.getUserIdFromToken(refreshToken);
-        var user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        return ResponseEntity.ok(jwtService.generateAccessToken(user));
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<Void> handleBadCredentialsException() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 }
