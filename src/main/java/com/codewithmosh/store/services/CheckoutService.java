@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.math.BigDecimal;
+
 @Service
 @RequiredArgsConstructor
 public class CheckoutService {
@@ -25,7 +27,7 @@ public class CheckoutService {
     private final OrderRepository orderRepository;
     private final CartService cartService;
 
-    @Value("${spring.websiteUrl}")
+    @Value("${websiteUrl}")
     private String websiteUrl;
 
     @Transactional
@@ -54,7 +56,9 @@ public class CheckoutService {
                         .setQuantity(Long.valueOf(item.getQuantity()))
                         .setPriceData(SessionCreateParams.LineItem.PriceData.builder()
                                 .setCurrency("usd")
-                                .setUnitAmountDecimal(item.getUnitPrice())
+                                .setUnitAmountDecimal(
+                                    item.getUnitPrice()
+                                        .multiply(BigDecimal.valueOf(100)))
                                 .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
                                         .setName(item.getProduct().getName())
                                         .build())

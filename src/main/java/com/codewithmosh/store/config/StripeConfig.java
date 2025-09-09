@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class StripeConfig {
-    @Value("${strip.secretKey}")
+    @Value("${stripe.secretKey}")
     private String secretKey;
 
     @PostConstruct
