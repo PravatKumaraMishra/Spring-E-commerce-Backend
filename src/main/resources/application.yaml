@@ -11,3 +11,5 @@ spring:
     secret: ${JWT_SECRET}
     access-token-expiration: 900     # 5 mins
     refresh-token-expiration: 604800 # 7 days
+  strip:
+    secretKey: ${STRIPE_SECRET_KEY}
