@@ -13,3 +13,4 @@ spring:
     refresh-token-expiration: 604800 # 7 days
   strip:
     secretKey: ${STRIPE_SECRET_KEY}
+  websiteUrl: http://localhost:4242
